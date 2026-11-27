@@ -1,114 +1,530 @@
-# SeminarMate AI — Vercel frontend + Render backend
+# 🎓 SeminarMate AI
 
-## Folder layout
+### Your AI-Powered Presentation & Viva Coach
 
-- `frontend/index.html` — one-file app UI
-- `frontend/config.js` — **public** Render backend URL, no keys
-- `frontend/vercel.json` — Vercel static hosting
-- `backend/main.py` — FastAPI endpoints
-- `backend/storage.py` — PostgreSQL on Render, SQLite locally
-- `backend/rag.py` — ephemeral Chroma search rebuilt from stored slides
-- `backend/llm_router.py` — OpenRouter / Groq / Gemini fallback
-- `backend/render.yaml` — optional Render blueprint
+**Practice • Improve • Present with Confidence ✨**
 
-## 1. Supabase database (free plan)
+SeminarMate AI is an AI-powered web application designed to help students prepare for academic seminars, project presentations, and viva examinations.
 
-1. Create a project at https://supabase.com/dashboard.
-2. Open **Connect** and select the **Session pooler** connection string (PostgreSQL URI). This supports IPv4 clients.
-3. Replace `[YOUR-PASSWORD]` with your database password. URL-encode special characters in the password.
-4. Copy the URI into Render's secret environment variable `DATABASE_URL` (never into Git or Vercel).
-5. No SQL editor setup is needed: the app creates its own `sessions` table on startup.
+The platform transforms PDF presentation slides into easy-to-understand speaking scripts, helps students practice their delivery, generates viva questions, and provides speech feedback.
 
-This simple demo stores presentations under random UUIDs. There is no user login. Do not upload confidential slides. Add authentication, rate limiting, file/session expiry, and abuse controls before a public launch.
+Its primary goal is to help students who struggle with public speaking, presentation preparation, and explaining technical concepts in simple English.
 
-## 2. GitHub
+---
 
-From the `seminarmate_deploy` root:
+## ✨ Features
 
-```powershell
-git init
-git branch -M main
-git add .
-git commit -m "Prepare SeminarMate AI for Vercel and Render"
-git remote add origin https://github.com/YOUR_USERNAME/seminarmate-ai.git
-git push -u origin main
+### 📄 1. PDF Presentation Upload
+
+- Upload presentation slides in PDF format.
+- Extract text and content from individual slides.
+- Navigate through slides using Previous and Next controls.
+- Preview the original PDF slide design.
+- View slide titles and important points.
+- Supports PDF uploads up to 20 MB.
+
+### 🤖 2. AI Speaking Script Generator
+
+Generate presentation scripts using AI.
+
+**Speaking styles:**
+- Beginner — Simple English for students who are new to presentations.
+- Normal — Balanced and natural explanations.
+- Confident — Professional presentation delivery.
+
+**Capabilities:**
+- Generate speaking scripts for individual slides.
+- Generate scripts for an entire presentation.
+- Choose the target presentation duration.
+- Save and edit generated scripts.
+- Listen to scripts using browser text-to-speech.
+- View estimated speaking time and word count.
+
+### 🧠 3. AI Coach Explanation
+
+An AI-powered assistant that helps students understand their presentation content.
+
+- Generate explanations for individual slides.
+- View full speaking scripts.
+- Generate presentation cues.
+- Explain difficult technical terms.
+- Use relevant content from uploaded slides.
+- Help students understand concepts before presenting.
+
+### 🎤 4. Presentation Practice
+
+Practice speaking before the actual presentation.
+
+- Record presentation practice.
+- Use browser speech recognition where supported.
+- Review recognized speech.
+- Compare speech with the prepared script.
+- Repeat practice sessions.
+- Improve presentation confidence.
+
+### 📊 5. Speech Feedback
+
+Analyze presentation delivery and identify areas for improvement.
+
+Feedback can include:
+
+- Speaking speed
+- Words per minute
+- Speech duration
+- Pauses
+- Script coverage
+- Speaking clarity indicators
+- Suggestions for improvement
+
+Speech feedback is based on available transcripts and speech-analysis data. It is not a clinical assessment of pronunciation or speaking ability.
+
+### 🎓 6. AI Viva Mock Test
+
+Prepare for academic viva examinations with AI-generated questions.
+
+- Generate 10 viva questions based on presentation content.
+- Answer questions interactively.
+- Receive AI-generated scores and feedback.
+- View expected answers.
+- Identify missing points.
+- Review weak topics.
+
+### 🔊 7. AI Audio Assistant
+
+Listen to generated presentation scripts using browser text-to-speech.
+
+Features include:
+
+- Play
+- Pause
+- Resume
+- Stop
+- Playback speed adjustment
+- Browser voice selection
+- Speech language preferences
+
+Audio playback uses supported browser speech-synthesis capabilities and does not require AI-generated audio.
+
+### 🗣️ 8. Voice Commands
+
+Control supported presentation actions using voice commands.
+
+Examples:
+
+- Next slide
+- Previous slide
+- Read this slide
+- Start viva
+- Repeat
+
+Voice recognition availability depends on the browser and microphone permissions.
+
+### ⚙️ 9. Settings
+
+Customize the presentation experience.
+
+- Adjust speech playback speed.
+- Select speech language.
+- Choose available browser voices.
+- View help and privacy information.
+
+---
+
+## 🛠️ Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Python, FastAPI |
+| PDF Processing | PyMuPDF |
+| AI Integration | OpenRouter, Groq, Google Gemini |
+| Database | Supabase PostgreSQL |
+| Database Driver | Psycopg |
+| Semantic Retrieval | ChromaDB / RAG components |
+| Voice Commands | Browser Speech Recognition, scikit-learn intent classification |
+| Speech Playback | Web Speech API |
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
+| Version Control | Git and GitHub |
+
+---
+
+## 🏗️ System Architecture
+
+```text
+                   STUDENT
+                      |
+                      v
+              SEMINARMATE AI
+               (Vercel)
+                      |
+                      v
+              FastAPI Backend
+                 (Render)
+                      |
+          +-----------+-----------+
+          |           |           |
+          v           v           v
+     PDF Processing  AI Router  Speech Analysis
+          |           |
+          v           v
+     Slide Content   OpenRouter
+          |          Groq
+          v          Gemini
+     Retrieval/RAG
+          |
+          v
+     Supabase PostgreSQL
+     (Presentation Data)
 ```
 
-Create an empty GitHub repository first. If you already have a repository, use it rather than adding a second remote.
+The backend manages presentation processing, script generation, viva preparation, and speech analysis.
 
-## 3. Render backend
+External AI providers are used for language-generation tasks, while browser APIs handle supported speech features.
 
-1. Visit https://dashboard.render.com/ and choose **New > Web Service**.
-2. Connect your GitHub repository.
-3. Set **Root Directory** to `backend`.
-4. Runtime: **Python**; instance: **Free** (if offered).
-5. Build command: `pip install -r requirements.txt`
-6. Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-7. Set `PYTHON_VERSION=3.12.8` if Python version is configurable.
-8. Add environment variables from `backend/.env.example`:
-   - `DATABASE_URL` — Supabase pooler URI
-   - `FRONTEND_ORIGINS` — exact Vercel origin, e.g. `https://seminarmate-ai.vercel.app`
-   - `LLM_PROVIDER_ORDER=openrouter,groq,gemini`
-   - `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY` — any keys you use
-   - `OPENROUTER_MODEL=openrouter/free`
-   - `GROQ_MODEL=openai/gpt-oss-120b`
-   - `GEMINI_MODEL` — valid model ID available in your account's free tier
-9. Deploy. Test `https://YOUR-SERVICE.onrender.com/health`.
+---
 
-Render Free sleeps when idle and can have cold-start delays. A free instance is not guaranteed to be available forever. API providers have free-tier quotas and rate limits.
+## 📁 Project Structure
 
-## 4. Vercel frontend
+```text
+seminarmate/
+│
+├── backend/
+│   ├── main.py
+│   ├── llm_router.py
+│   ├── pdf_utils.py
+│   ├── rag.py
+│   ├── storage.py
+│   ├── intent_model.py
+│   ├── intents.json
+│   ├── speech_analysis.py
+│   ├── prompts.py
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── .env
+│
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   ├── app.js
+│   └── assets/
+│
+├── .gitignore
+└── README.md
+```
 
-1. Change `frontend/config.js` to your exact Render service URL (no trailing slash).
-2. Commit and push that change.
-3. Visit https://vercel.com/new and import the same GitHub repository.
-4. Framework Preset: **Other**.
-5. Root Directory: `frontend`.
-6. Build command: leave empty / override to none; output directory: `.` if asked.
-7. Deploy and note the public `https://...vercel.app` domain.
-8. Back in Render, set `FRONTEND_ORIGINS` to the exact Vercel domain and redeploy/restart.
+**Note:** The exact structure may vary depending on the current version.
 
-If you use custom domains or preview URLs, explicitly list each origin in `FRONTEND_ORIGINS`, separated by commas. Do not set `*` for public production use.
+Never commit `.env`, virtual environments, private credentials, or API keys.
 
-## 5. Local VS Code test (Windows PowerShell)
+---
+
+## 💻 Local Installation
+
+### Prerequisites
+
+Install:
+
+- Python 3.12
+- Visual Studio Code
+- Git
+- A modern web browser
+- Supabase account
+- At least one supported AI provider API key
+
+### Step 1 — Clone the Repository
+
+```powershell
+git clone https://github.com/fayizulrahuman/Seminarmate-AI.git
+
+cd Seminarmate-AI
+```
+
+### Step 2 — Set Up the Backend
 
 ```powershell
 cd backend
+
 py -3.12 -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
+
 python -m pip install --upgrade pip
+
 pip install -r requirements.txt
-Copy-Item .env.example .env
-code .env
-python -m uvicorn main:app --reload
 ```
 
-In another terminal, from the project root:
+### Step 3 — Configure Environment Variables
+
+Create a file named `.env` inside the `backend` folder.
+
+Example configuration:
+
+```dotenv
+DATABASE_URL=your_supabase_postgresql_connection_string
+
+OPENROUTER_API_KEY=your_openrouter_api_key
+OPENROUTER_MODEL=openrouter/free
+
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=your_available_groq_model
+
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=your_available_gemini_model
+
+LLM_PROVIDER_ORDER=openrouter,groq,gemini
+
+FRONTEND_ORIGINS=http://127.0.0.1:5500,http://localhost:5500
+```
+
+Use model identifiers supported by the installed AI router and currently available from each provider.
+
+The environment variable names must match the configuration expected by the backend.
+
+**Security:** Never share or commit real API keys.
+
+### Step 4 — Configure Supabase
+
+1. Visit https://supabase.com/dashboard.
+2. Create or open a Supabase project.
+3. Open the project's connection settings.
+4. Copy the appropriate PostgreSQL connection string.
+5. Set it as `DATABASE_URL` in `backend/.env`.
+6. Ensure the database is active.
+
+The backend's storage module is responsible for initializing and accessing the required database tables.
+
+### Step 5 — Start the Backend
+
+Open a VS Code terminal:
+
+```powershell
+cd backend
+
+.\.venv\Scripts\Activate.ps1
+
+python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Backend:
+
+http://127.0.0.1:8000
+
+API documentation:
+
+http://127.0.0.1:8000/docs
+
+Health check:
+
+http://127.0.0.1:8000/health
+
+### Step 6 — Start the Frontend
+
+Open a second VS Code terminal from the repository root:
 
 ```powershell
 cd frontend
-py -m http.server 5500
+
+python -m http.server 5500 --bind 127.0.0.1
 ```
 
-Open `http://localhost:5500`. For local testing, set `window.SEMINARMATE_API` in `frontend/config.js` to `http://127.0.0.1:8000` and include `http://localhost:5500` in `FRONTEND_ORIGINS`.
+Open:
 
-## 6. Test all features
+http://127.0.0.1:5500
 
-1. `/health` responds with `status: ok`.
-2. Upload a text-based PDF under 20 MB (scanned PDFs require OCR).
-3. Generate scripts; the UI requests one slide at a time.
-4. Edit and save a script, refresh, and reload the presentation via its session ID API.
-5. Listen using browser speech synthesis.
-6. Create ten viva questions, answer them, and view scoring.
-7. Record and transcribe practice in Chrome over HTTPS.
-8. Request speech analysis and check WPM, fillers, pauses, coverage, and tips.
-9. Try voice commands and switch themes.
-10. Temporarily remove a provider key to test fallback.
+Keep both terminals running while using the application.
 
-## Limitations
+---
 
-- This is a small public-demo architecture, not a production multi-user service. Session IDs act as bearer secrets; there is no authentication, quota enforcement, or deletion policy.
-- The existing RAG uses a lightweight deterministic hash embedding rather than a learned semantic embedding model. The index is reconstructed for viva requests; slide data remains in PostgreSQL.
-- Generating 50 slides requires many AI requests and can exceed free quotas. Completed scripts are reused until changed.
-- Web Speech recognition depends on browser and platform support. Pause counts are estimates.
-- The Render free service and Supabase free database have usage/storage limits. Free APIs are **not unlimited**.
+## ☁️ Deployment
+
+SeminarMate AI uses two hosting platforms:
+
+- **Vercel:** Frontend
+- **Render:** Backend
+
+Supabase provides the external PostgreSQL database.
+
+### Deploy the Backend on Render
+
+1. Visit https://dashboard.render.com.
+2. Create a new Web Service.
+3. Connect the GitHub repository.
+4. Configure the service.
+
+| Setting | Value |
+|---|---|
+| Language | Python |
+| Root Directory | `backend` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| Health Check | `/health` |
+
+Add the required environment variables in Render's Environment settings.
+
+Deploy the service and copy the assigned HTTPS URL.
+
+Example:
+
+```text
+https://your-backend.onrender.com
+```
+
+This is a placeholder URL.
+
+### Deploy the Frontend on Vercel
+
+1. Visit https://vercel.com.
+2. Import the GitHub repository.
+3. Select the `frontend` directory as the project root.
+4. Choose the **Other** framework preset.
+5. Configure the project for static deployment without a build step.
+6. Deploy.
+
+Example frontend URL:
+
+```text
+https://your-frontend.vercel.app
+```
+
+### Connect Frontend and Backend
+
+Configure the frontend API base URL to use the actual Render URL rather than localhost.
+
+Then update the backend's `FRONTEND_ORIGINS` environment variable to include the actual Vercel domain.
+
+Example:
+
+```dotenv
+FRONTEND_ORIGINS=https://your-frontend.vercel.app,http://127.0.0.1:5500
+```
+
+Save the environment configuration and redeploy the backend.
+
+---
+
+## 🔑 Free AI Provider Configuration
+
+SeminarMate AI is designed to work with free-tier AI APIs.
+
+| Provider | Purpose |
+|---|---|
+| OpenRouter | AI script generation and explanations |
+| Groq | Alternative language-model provider |
+| Google Gemini | Additional AI provider |
+
+The backend AI router can attempt alternative configured providers when the primary provider is unavailable, subject to the implementation.
+
+**Important:** Free tiers have rate limits, model restrictions, and usage quotas. Unlimited free generation is not guaranteed.
+
+For large presentations, generate scripts only when needed and reuse saved results to reduce token usage.
+
+---
+
+## 🔒 Privacy & Security
+
+- API keys are stored in backend environment variables.
+- Private credentials must not be committed to GitHub.
+- Presentation content may be processed by configured external AI providers.
+- Uploaded presentation data may be stored in Supabase.
+- Browser microphone permissions are required for supported speech-recognition features.
+- CORS restricts browser access to configured frontend origins.
+- Students should avoid uploading confidential documents without authorization.
+
+The application should not be considered a production-grade confidential-document storage system without additional security review, authentication, access controls, and retention policies.
+
+---
+
+## ⚠️ Free Hosting Limitations
+
+### Render
+
+Free web services may sleep after inactivity, causing slower initial requests.
+
+### Supabase
+
+Free projects may be paused after extended inactivity.
+
+### AI Providers
+
+Free AI APIs impose request and token limits.
+
+### Browser Speech Recognition
+
+Speech recognition support varies by browser and may require an internet connection.
+
+### Large Presentations
+
+Generating scripts for many slides may take time and consume significant AI tokens.
+
+---
+
+## 🧪 Troubleshooting
+
+| Problem | Possible Solution |
+|---|---|
+| Backend does not start | Check Python dependencies and server logs |
+| PDF upload fails | Check file size and backend connectivity |
+| AI generation fails | Verify API keys, model availability, and provider quotas |
+| Database connection fails | Check Supabase status and `DATABASE_URL` |
+| CORS error | Add the frontend domain to `FRONTEND_ORIGINS` |
+| Website loads without styling | Check CSS and asset paths |
+| Speech recognition fails | Check browser compatibility and microphone permission |
+| Render takes time to respond | Free service may be waking from inactivity |
+| GitHub blocks a push | Remove exposed secrets from Git history and rotate keys |
+
+---
+
+## 🎯 Project Objectives
+
+SeminarMate AI aims to:
+
+1. Help students understand their presentation topics.
+2. Reduce the difficulty of preparing seminar speaking scripts.
+3. Improve confidence during academic presentations.
+4. Support viva examination preparation.
+5. Provide accessible speaking practice and feedback.
+6. Make AI-assisted presentation preparation more affordable.
+
+---
+
+## 🚀 Future Improvements
+
+Potential future enhancements include:
+
+- Student accounts and authentication
+- Presentation history and cloud synchronization
+- Improved pronunciation feedback
+- Interactive AI viva conversations
+- Multilingual presentation coaching
+- Presentation progress analytics
+- Exportable feedback reports
+- Mobile-friendly practice workflows
+- More efficient AI token usage
+- Additional accessibility features
+
+---
+
+## 👨‍💻 Developer
+
+**Fayizul Rahuman S**
+
+B.Tech — Artificial Intelligence and Machine Learning
+
+College of Engineering Attingal, Kerala, India
+
+**GitHub:** https://github.com/fayizulrahuman
+
+**Repository:** https://github.com/fayizulrahuman/Seminarmate-AI
+
+---
+
+## 📜 License
+
+No open-source license has been specified for this repository.
+
+All rights are reserved unless a license is added.
+
+---
+
+**SeminarMate AI — Practice • Improve • Present with Confidence ✨**
