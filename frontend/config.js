@@ -1,2 +1,11 @@
-// Localhost: keep the API URL below. For deployment, replace it with your HTTPS Render backend URL.
-window.SEMINARMATE_API = "http://127.0.0.1:8000";
+
+"use strict";
+
+// SeminarMate AI — Backend API Configuration
+// Production: Render backend
+// Local development: FastAPI on port 8000
+
+window.SEMINARMATE_API =
+  ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? "http://127.0.0.1:8000"
+    : "https://seminarmate-api.onrender.com";
