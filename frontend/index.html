@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#39118c">
+  <title>SeminarMate AI — Your AI Presentation & Viva Coach</title>
+  <link rel="icon" href="./assets/seminarmate-logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <!-- PDF.js renders the uploaded PDF page exactly, including images and design. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <img src="./assets/seminarmate-logo.svg" alt="SeminarMate AI logo">
+      <div>
+        <h1>SeminarMate AI</h1>
+        <p>Your AI Presentation &amp; Viva Coach</p>
+      </div>
+    </div>
+    <div class="notify-wrap" id="notificationWrap">
+      <button class="notification" id="notifications" type="button" aria-label="Open activity notifications" aria-expanded="false" aria-controls="notificationPanel" title="Recent activity">🔔<span id="noticeCount" class="notify-count hidden">0</span></button>
+      <div id="notificationPanel" class="notification-panel hidden" role="region" aria-label="Recent activity">
+        <div class="notification-heading"><b>Recent activity</b><button type="button" id="clearNotifications" class="ghost compact-btn">Clear</button></div>
+        <div id="notificationList" class="notification-list">No activity yet.</div>
+      </div>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <nav class="navwrap" aria-label="Main navigation">
+      <button class="nav active" data-tab="slides"><span class="navicon">▣</span>Slides &amp; Script</button>
+      <button class="nav" data-tab="viva"><span class="navicon">?</span>Viva Mock Test</button>
+      <button class="nav" data-tab="practice"><span class="navicon">🎙</span>Practice &amp; Record</button>
+      <button class="nav" data-tab="feedback"><span class="navicon">▤</span>Speech Feedback</button>
+      <button class="nav" data-tab="commands"><span class="navicon">≋</span>Voice Commands</button>
+      <button class="nav" data-tab="settings"><span class="navicon">⚙</span>Settings</button>
+    </nav>
+    <div class="bot-spot">
+      <img src="./assets/seminarmate-robot.png" alt="SeminarMate AI robot assistant">
+      <div class="bot-caption">Practice · Improve · Present<br>with Confidence ✨</div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <section id="slidesTab">
+      <div class="upload-outer">
+        <div class="upload-drop" id="dropZone">
+          <div class="upload-copy">
+            <div class="upload-icon">⇪</div>
+            <div>
+              <h2>Upload Slides (PDF)</h2>
+              <p>Choose your presentation slides (max 20 MB)</p>
+              <div class="upload-actions">
+                <label class="primary upload-choose" for="file">Choose PDF File</label>
+                <button id="upload" class="ghost upload-now" type="button">Upload slides</button>
+              </div>
+              <div class="selected-file" id="selectedFile">No file selected yet</div>
+            </div>
+          </div>
+          <img class="pdf-art" src="./assets/pdf-illustration.png" alt="PDF document illustration">
+          <input type="file" id="file" accept=".pdf,application/pdf" hidden>
+        </div>
+
+        <div class="controls compact-controls">
+          <label for="style">Speaking Style</label>
+          <select id="style">
+            <option value="Beginner">Beginner (Simple)</option>
+            <option value="Normal" selected>Normal (Balanced)</option>
+            <option value="Confident">Confident (Professional)</option>
+          </select>
+          <label class="target-label" for="minutes">Target Time</label>
+          <select id="minutes">
+            <option value="5">5 minutes</option>
+            <option value="10" selected>10 minutes</option>
+            <option value="15">15 minutes</option>
+            <option value="20">20 minutes</option>
+          </select>
+          <button id="generateCurrent" class="ghost" type="button">✦ Current Slide</button><button id="generate" class="primary generate" type="button">✦ Generate All Scripts</button><button id="cancelGeneration" class="ghost hidden" type="button">Stop generating</button>
+        </div>
+
+        <progress class="hidden" id="progress" max="100" value="0"></progress>
+      </div>
+
+      <div id="status" role="status" aria-live="polite"></div>
+
+      <div class="workspace three-column">
+        <section class="panel slide-panel">
+          <h2 class="panel-heading">Slides <span id="slidesCount">(0)</span></h2>
+          <div id="slideList" class="slides"><p class="empty-note">Upload a PDF to see your slides.</p></div>
+        </section>
+
+        <section class="panel preview-panel">
+          <div class="panel-head">
+            <h2 id="slideTitle">Exact slide</h2>
+            <div class="slide-arrows">
+              <button id="prev" type="button">‹ Previous</button>
+              <button id="next" class="primary" type="button">Next ›</button>
+            </div>
+          </div>
+          <div class="slide-preview-card">
+            <div class="mini-label">EXACT SLIDE PREVIEW</div>
+            <div class="pdf-slide-frame" id="pdfSlideFrame">
+              <canvas id="pdfSlideCanvas" class="hidden" aria-label="Actual slide from your uploaded PDF"></canvas>
+              <p id="pdfSlideMessage" class="pdf-slide-message">Upload a PDF to preview its original slide design here.</p>
+            </div>
+          </div>
+          <div class="preview-notes" id="keyPointsBox">
+            <div class="mini-label">KEY POINTS</div>
+            <div id="keyPoints">No key points yet.</div>
+          </div>
+        </section>
+
+        <section class="panel explanation-panel">
+          <div class="panel-head explanation-head">
+            <h2>AI Coach Explanation</h2>
+            <div class="coach-chips">
+              <button id="listen" class="pill-action" type="button" aria-label="Play or pause AI speech">▶ Play Audio</button>
+              <button id="stopAudio" class="pill-action" type="button" disabled>■ Stop</button>
+              <button id="save" class="pill-action" type="button">💾 Save</button>
+            </div>
+          </div>
+
+          <div class="coach-tabs">
+            <button class="active">Full Script</button>
+            <button type="button" id="toggleCue">Presentation Cues</button>
+          </div>
+
+          <textarea class="script coach-script" id="script" placeholder="Generate scripts to see the explanation here."></textarea>
+          <div class="script-cues hidden" id="cuePanel"></div>
+
+          <div class="editor-footer explanation-footer">
+            <span class="metric" id="wordCount">0 words</span>
+            <span class="metric" id="estimatedTime">Est. Time: —</span>
+          </div>
+
+          <div class="tool-grid mini-tools">
+            <button id="record" type="button"><span class="tool-emoji">🎙️</span><b>Practice Mode</b><small>Record your speech</small></button>
+            <button id="openViva" type="button"><span class="tool-emoji">❔</span><b>Start Viva</b><small>10 viva questions</small></button>
+            <button id="feedback" type="button"><span class="tool-emoji">📊</span><b>Feedback</b><small>Speech analysis</small></button>
+            <button id="voice" type="button"><span class="tool-emoji">🗣️</span><b>Voice Command</b><small>Next, repeat, viva</small></button>
+          </div>
+
+          <form class="explain-helper" id="explainForm">
+            <input id="helperQuestion" type="search" maxlength="80" placeholder="Explain a term from your slides (e.g. RAG)" aria-label="Term from presentation" />
+            <button id="explainHelper" class="ghost" type="submit">Explain This</button>
+          </form>
+          <div id="explainResult" class="explain-result hidden" aria-live="polite"></div>
+          <p id="voiceState" class="voice-state">Voice recognition is ready.</p>
+        </section>
+      </div>
+    </section>
+
+    <section id="vivaTab" class="panel feature-page hidden">
+      <div class="feature-title"><span>❔</span><div><h2>Viva Mock Test</h2><p>Practice ten AI-generated questions based on your presentation.</p></div></div>
+      <button id="startViva" class="primary" type="button">✦ Generate 10 Viva Questions</button>
+      <div id="vivaArea"></div>
+    </section>
+
+    <section id="practiceTab" class="panel feature-page hidden">
+      <div class="feature-title"><span>🎙️</span><div><h2>Practice &amp; Record</h2><p>Speak your script, review your recording and improve delivery.</p></div></div>
+      <div class="recording-studio" id="recordingStudio" aria-label="Voice practice studio">
+        <div class="studio-top"><span class="studio-label">SPEAKING STUDIO</span><span class="record-pill" id="recordPill"><i></i><span>Ready to record</span></span></div>
+        <div class="studio-visual"><div class="studio-wave studio-wave-left" id="recordWaveLeft" aria-hidden="true"></div><div class="studio-mic" id="studioMic" aria-hidden="true">🎙</div><div class="studio-wave studio-wave-right" id="recordWaveRight" aria-hidden="true"></div></div>
+        <div class="studio-time" id="studioTimer">00:00</div><div class="studio-hint" id="studioHint">Press Start recording to practice your speech</div>
+      </div>
+      <div class="practice-actions"><button id="startPractice" class="primary" type="button">● Start recording</button><button id="stopPractice" type="button">■ Stop recording</button><button id="repeat" type="button">↻ Repeat audio</button><button id="stop" type="button">■ Stop audio</button></div>
+      <div class="practice-grid"><div><label for="transcript">Transcript</label><textarea id="transcript" class="script transcript" placeholder="Your spoken words will appear here..."></textarea><input id="seconds" type="hidden" value="60"><div id="timer" class="mini-note">Time: 0 seconds</div></div><div><label>Recorded audio</label><audio id="audio" controls class="audio-player hidden"></audio><button id="analyze" class="primary analyze-btn" type="button">Analyze speech feedback</button><p id="analysisHint" class="mini-note">Record and transcribe your speech, or type the words you spoke. Feedback uses the transcript, not just the audio file.</p><pre id="speechResult" class="result-box" aria-live="polite">Feedback will appear here.</pre></div></div>
+    </section>
+
+    <section id="settingsTab" class="panel feature-page settings-page hidden">
+      <div class="feature-title"><span>⚙</span><div><h2>Settings</h2><p>Control speech playback and presentation preferences.</p></div></div>
+      <div class="settings-grid">
+        <div class="settings-card">
+          <h3>AI Audio</h3>
+          <label for="speechRate">Playback speed <b id="speechRateValue">0.9×</b></label>
+          <input id="speechRate" type="range" min="0.6" max="1.4" step="0.1" value="0.9">
+          <label for="speechLanguage">Speech language</label>
+          <select id="speechLanguage"><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option></select>
+          <label for="speechVoice">Available browser voice</label>
+          <select id="speechVoice"><option value="">System default</option></select>
+          <p class="setting-help">Audio uses your browser's built-in voices. It doesn't consume AI API tokens.</p>
+        </div>
+        <div class="settings-card">
+          <h3>Help &amp; privacy</h3>
+          <p class="setting-help">Upload limit: 20 MB PDF. Speech transcription availability depends on your browser and its permissions.</p>
+          <p class="setting-help">Presentation text and scripts are sent to your backend. AI-generation requests may be sent to configured external AI providers.</p>
+          <p class="setting-help">Voice and playback preferences are saved in this browser. API keys stay on the backend.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="./config.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
