@@ -3,7 +3,9 @@
    /viva/start, /viva/answer, /speech/analyze, /intent and NEW /explain.
 */
 'use strict';
-const API_BASE = (window.SEMINARMATE_API || 'http://127.0.0.1:8000').replace(/\/$/, '');
+
+const API_BASE = (window.SEMINARMATE_API || 'https://seminarmate-api.onrender.com/').replace(/\/$/, '');
+
 const $ = id => document.getElementById(id);
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
